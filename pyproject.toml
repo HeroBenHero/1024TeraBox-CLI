@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "1024teraboxcli"
+version = "0.1.0"
+description = "A powerful Multi-Account TeraBox Management CLI & API"
+readme = "README.md"
+authors = [
+  { name="HeroBenHero" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+requires-python = ">=3.8"
+dependencies = [
+    "requests",
+    "playwright",
+]
+
+[project.scripts]
+teraboxcli = "terabox.cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/HeroBenHero/1024TeraboxCLI"
+"Bug Tracker" = "https://github.com/HeroBenHero/1024TeraboxCLI/issues"
+"Documentation" = "https://HeroBenHero.github.io/1024TeraboxCLI/"

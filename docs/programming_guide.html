@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeraBox Python Module Guide - 1024TeraboxCLI Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div style="display: flex; align-items: center;">
+                <button id="menu-toggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+                <a href="index.html" class="logo">1024TeraboxCLI Docs</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="sidebar">
+            <a href="index.html" class="nav-item">Home</a><div class="nav-group">CLI Usage</div><a href="cli/setup.html" class="nav-item">Setup & Config</a><a href="cli/files.html" class="nav-item">File Management</a><a href="cli/transfer.html" class="nav-item">Transfer (Up/Down)</a><a href="cli/share.html" class="nav-item">Sharing & Saving</a><div class="nav-group">Library Usage</div><a href="lib/overview.html" class="nav-item">Overview</a><a href="lib/auth.html" class="nav-item">Authentication</a><a href="lib/manager.html" class="nav-item">File Operations</a><a href="programming_guide.html" class="nav-item active">Programming Guide</a><a href="recipes.html" class="nav-item">Recipes / Advanced</a>
+        </nav>
+        <main class="main-content">
+            <h1>TeraBox Python Module Guide</h1>
+<p>This guide explains how to use the <code>1024Terabox.py</code> script as a library in your own Python projects. This allows you to build custom automation workflows, bulk uploaders, or integrate TeraBox storage into your applications.</p>
+<h2>Import</h2>
+<p>Ensure <code>1024Terabox.py</code> is in your Python path or the same directory.</p>
+<pre><code class="language-python">import sys
+# If the file is in a subdirectory, append it to path
+# sys.path.append(&quot;./1024TeraBox-CLI&quot;)
+
+from 1024Terabox import terabox_upload, list_files
+</code></pre>
+<p><em>Note: Since the filename starts with numbers, standard import might fail. It is recommended to rename the file to <code>terabox_client.py</code> or use <code>importlib</code>.</em></p>
+<h3>Using <code>importlib</code> (Recommended for current filename)</h3>
+<pre><code class="language-python">import importlib.util
+import sys
+
+MODULE_PATH = &quot;1024TeraBox-CLI/1024Terabox.py&quot;
+MODULE_NAME = &quot;terabox&quot;
+
+spec = importlib.util.spec_from_file_location(MODULE_NAME, MODULE_PATH)
+terabox = importlib.util.module_from_spec(spec)
+sys.modules[MODULE_NAME] = terabox
+spec.loader.exec_module(terabox)
+
+# Now you can use it
+terabox.terabox_upload(&quot;myfile.iso&quot;)
+</code></pre>
+<h2>Core Functions</h2>
+<h3><code>terabox_upload(local_file, remote_dir="/", force_pcs=None)</code></h3>
+<p>Uploads a local file to a specific remote directory.</p>
+<p><strong>Parameters:</strong>
+- <code>local_file</code> (str): Path to the local file to upload.
+- <code>remote_dir</code> (str): Destination directory on TeraBox (default: <code>/</code>).
+- <code>force_pcs</code> (str, optional): Manually specify a PCS upload endpoint.</p>
+<p><strong>Returns:</strong>
+- <code>dict</code>: The API response from the final <code>create</code> call (contains <code>fs_id</code>).</p>
+<p><strong>Example:</strong></p>
+<pre><code class="language-python">result = terabox.terabox_upload(&quot;backup.zip&quot;, &quot;/Backups&quot;)
+print(f&quot;Uploaded! File ID: {result.get('fs_id')}&quot;)
+</code></pre>
+<h3><code>list_files(dir_path="/", page=1, num=100)</code></h3>
+<p>Lists files and folders in a TeraBox directory.</p>
+<p><strong>Parameters:</strong>
+- <code>dir_path</code> (str): Directory to list.
+- <code>page</code> (int): Page number (1-based).
+- <code>num</code> (int): Items per page.</p>
+<p><strong>Returns:</strong>
+- <code>dict</code>: JSON response containing file list data.</p>
+<p><strong>Example:</strong></p>
+<pre><code class="language-python">files = terabox.list_files(&quot;/Movies&quot;)
+for item in files.get('list', []):
+    print(item['server_filename'])
+</code></pre>
+<h2>Error Handling</h2>
+<p>The module raises standard Python exceptions (<code>RuntimeError</code>, <code>requests.RequestException</code>) when operations fail. It is best practice to wrap calls in <code>try...except</code> blocks.</p>
+<pre><code class="language-python">try:
+    terabox.terabox_upload(&quot;important.doc&quot;)
+except Exception as e:
+    print(f&quot;Upload failed: {e}&quot;)
+</code></pre>
+<h2>Advanced Customization</h2>
+<p>To change authentication programmatically without editing the source file, you can modify the global variables before calling functions (if imported):</p>
+<pre><code class="language-python">terabox.COOKIES = {&quot;PANWEB&quot;: &quot;...&quot;, ...}
+terabox.JS_TOKEN = &quot;new_token&quot;
+# Re-mount session if needed or just rely on the script using these globals
+</code></pre>
+<p><em>Note: The current script implementation initializes the <code>SESSION</code> at the top level. To robustly change cookies at runtime, you might need to update <code>terabox.SESSION.cookies</code>.</em></p>
+<pre><code class="language-python">terabox.SESSION.cookies.update(new_cookies_dict)
+</code></pre>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

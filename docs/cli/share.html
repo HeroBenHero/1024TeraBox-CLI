@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharing &amp; Saving - 1024TeraboxCLI Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div style="display: flex; align-items: center;">
+                <button id="menu-toggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+                <a href="../index.html" class="logo">1024TeraboxCLI Docs</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="sidebar">
+            <a href="../index.html" class="nav-item">Home</a><div class="nav-group">CLI Usage</div><a href="setup.html" class="nav-item">Setup & Config</a><a href="files.html" class="nav-item">File Management</a><a href="transfer.html" class="nav-item">Transfer (Up/Down)</a><a href="share.html" class="nav-item active">Sharing & Saving</a><div class="nav-group">Library Usage</div><a href="../lib/overview.html" class="nav-item">Overview</a><a href="../lib/auth.html" class="nav-item">Authentication</a><a href="../lib/manager.html" class="nav-item">File Operations</a><a href="../programming_guide.html" class="nav-item">Programming Guide</a><a href="../recipes.html" class="nav-item">Recipes / Advanced</a>
+        </nav>
+        <main class="main-content">
+            <h1>Sharing &amp; Saving</h1>
+<h2>Managing Shares</h2>
+<p>Create public links to share your files.</p>
+<pre><code class="language-bash"># Create a link
+teraboxcli share create &lt;remote&gt;:&lt;path&gt;
+
+# List active shares
+teraboxcli share list &lt;remote&gt;:
+
+# Delete a share
+teraboxcli share delete &lt;remote&gt; &lt;share_id&gt;
+</code></pre>
+<h2>Saving Shared Links</h2>
+<p>Save files from a Terabox share link directly to your account without downloading them locally.</p>
+<pre><code class="language-bash">teraboxcli save &lt;url&gt; &lt;remote&gt;:&lt;destination_path&gt;
+</code></pre>
+<p><strong>Example:</strong></p>
+<pre><code class="language-bash">teraboxcli save &quot;https://terabox.com/s/1xY...&quot; personal:/Downloads/
+</code></pre>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../assets/js/main.js"></script>
+</body>
+</html>

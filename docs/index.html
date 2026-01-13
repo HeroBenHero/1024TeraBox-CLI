@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to 1024TeraboxCLI - 1024TeraboxCLI Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div style="display: flex; align-items: center;">
+                <button id="menu-toggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+                <a href="index.html" class="logo">1024TeraboxCLI Docs</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="sidebar">
+            <a href="index.html" class="nav-item active">Home</a><div class="nav-group">CLI Usage</div><a href="cli/setup.html" class="nav-item">Setup & Config</a><a href="cli/files.html" class="nav-item">File Management</a><a href="cli/transfer.html" class="nav-item">Transfer (Up/Down)</a><a href="cli/share.html" class="nav-item">Sharing & Saving</a><div class="nav-group">Library Usage</div><a href="lib/overview.html" class="nav-item">Overview</a><a href="lib/auth.html" class="nav-item">Authentication</a><a href="lib/manager.html" class="nav-item">File Operations</a><a href="programming_guide.html" class="nav-item">Programming Guide</a><a href="recipes.html" class="nav-item">Recipes / Advanced</a>
+        </nav>
+        <main class="main-content">
+            <h1>Welcome to 1024TeraboxCLI</h1>
+<p><strong>1024TeraboxCLI</strong> is a robust Python package for managing your Terabox files. It offers both a powerful Command Line Interface (CLI) and a flexible Python library for integration into your own scripts.</p>
+<h2>Key Features</h2>
+<ul>
+<li><strong>Multi-Account Support</strong>: Manage personal, work, and backup accounts simultaneously.</li>
+<li><strong>Recursive Operations</strong>: Upload entire folders, download directories, and recursive search.</li>
+<li><strong>Smart Save</strong>: Save shared links even if they exceed the 20-file limit.</li>
+<li><strong>XPAN API</strong>: Uses the internal XPAN API for reliable file management.</li>
+</ul>
+<h2>Installation</h2>
+<pre><code class="language-bash">pip install 1024teraboxcli
+</code></pre>
+<h2>Quick Links</h2>
+<ul>
+<li><a href="cli_usage.html">CLI Usage Guide</a>: Learn how to use the <code>teraboxcli</code> command.</li>
+<li><a href="lib_usage.html">Library Usage Guide</a>: Learn how to import <code>terabox</code> in your Python code.</li>
+</ul>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Recipes &amp; Advanced Usage - 1024TeraboxCLI Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div style="display: flex; align-items: center;">
+                <button id="menu-toggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+                <a href="index.html" class="logo">1024TeraboxCLI Docs</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="sidebar">
+            <a href="index.html" class="nav-item">Home</a><div class="nav-group">CLI Usage</div><a href="cli/setup.html" class="nav-item">Setup & Config</a><a href="cli/files.html" class="nav-item">File Management</a><a href="cli/transfer.html" class="nav-item">Transfer (Up/Down)</a><a href="cli/share.html" class="nav-item">Sharing & Saving</a><div class="nav-group">Library Usage</div><a href="lib/overview.html" class="nav-item">Overview</a><a href="lib/auth.html" class="nav-item">Authentication</a><a href="lib/manager.html" class="nav-item">File Operations</a><a href="programming_guide.html" class="nav-item">Programming Guide</a><a href="recipes.html" class="nav-item active">Recipes / Advanced</a>
+        </nav>
+        <main class="main-content">
+            <h1>Creative Recipes &amp; Advanced Usage</h1>
+<p>Unlock the full potential of <code>1024teraboxcli</code> by importing it as a library. This guide provides "recipes" for complex automation tasks, batch operations, and custom integrations that go beyond simple CLI commands.</p>
+<h2>Prerequisites</h2>
+<p>Ensure you have the library installed:</p>
+<pre><code class="language-bash">pip install 1024teraboxcli
+</code></pre>
+<p>In your Python script, import the necessary modules:</p>
+<pre><code class="language-python">import os
+import terabox
+from terabox import auth, list as tb_list, manager, upload, download, search
+
+# Define which account config to use
+REMOTE_NAME = &quot;personal&quot; 
+</code></pre>
+<hr />
+<h2>Recipe 1: Bulk Delete by Extension</h2>
+<p>Clean up your drive by deleting all files with a specific extension (e.g., <code>.tmp</code>, <code>.bak</code>) in a folder.</p>
+<pre><code class="language-python">target_dir = &quot;/Downloads/Cache&quot;
+extension = &quot;.tmp&quot;
+
+print(f&quot;Scanning '{target_dir}' for *{extension} files...&quot;)
+
+# Get list of files
+files = tb_list.list_files(dir_path=target_dir, remote_name=REMOTE_NAME)
+
+if not files:
+    print(&quot;Directory empty or not found.&quot;)
+    exit()
+
+to_delete = []
+for f in files:
+    # Check if it's a file (isdir=0) and matches extension
+    if f['isdir'] == 0 and f['server_filename'].endswith(extension):
+        print(f&quot;Marked for deletion: {f['path']}&quot;)
+        to_delete.append(f['path'])
+
+if to_delete:
+    confirm = input(f&quot;Delete {len(to_delete)} files? (y/n): &quot;)
+    if confirm.lower() == 'y':
+        manager.delete(to_delete, remote_name=REMOTE_NAME)
+        print(&quot;Cleanup complete.&quot;)
+else:
+    print(&quot;No matching files found.&quot;)
+</code></pre>
+<hr />
+<h2>Recipe 2: Mirror Local Folder to Remote</h2>
+<p>A simple script to recursively upload a local directory structure to Terabox, skipping files that already exist.</p>
+<pre><code class="language-python">local_root = &quot;./MyImportantDocs&quot;
+remote_root = &quot;/Backup/Docs&quot;
+
+# Ensure remote root exists
+manager.mkdir(remote_root, remote_name=REMOTE_NAME)
+
+for root, dirs, files in os.walk(local_root):
+    for file in files:
+        local_path = os.path.join(root, file)
+
+        # Calculate relative path to maintain structure
+        # e.g., ./MyImportantDocs/Sub/file.txt -&gt; /Sub/file.txt
+        rel_path = os.path.relpath(local_path, local_root)
+
+        # Construct remote destination directory
+        remote_dest_dir = os.path.join(remote_root, os.path.dirname(rel_path)).replace(&quot;\&quot;, &quot;/&quot;)
+
+        print(f&quot;Syncing: {file} -&gt; {remote_dest_dir}&quot;)
+
+        # Upload with check_exists=True to skip duplicates
+        upload.upload(
+            local_path,
+            remote_dest_dir,
+            check_exists=True,
+            remote_name=REMOTE_NAME
+        )
+</code></pre>
+<hr />
+<h2>Recipe 3: Recursive Video Downloader</h2>
+<p>Search for all video files in your account and download them to a local folder.</p>
+<pre><code class="language-python">download_dir = &quot;./AllVideos&quot;
+os.makedirs(download_dir, exist_ok=True)
+
+print(&quot;Searching for videos...&quot;)
+# Search is recursive by default
+results = search.search(&quot;mp4&quot;, remote_name=REMOTE_NAME) 
+items = results.get('list', [])
+
+print(f&quot;Found {len(items)} videos.&quot;)
+
+for item in items:
+    if item['isdir'] == 0:
+        local_dest = os.path.join(download_dir, item['server_filename'])
+
+        if os.path.exists(local_dest):
+            print(f&quot;Skipping {item['server_filename']} (already exists)&quot;)
+            continue
+
+        print(f&quot;Downloading {item['server_filename']} ({item['size']} bytes)...&quot;)
+        try:
+            download.download(
+                remote_path=item['path'], 
+                local_path=local_dest,
+                remote_name=REMOTE_NAME
+            )
+        except Exception as e:
+            print(f&quot;Failed to download {item['server_filename']}: {e}&quot;)
+</code></pre>
+<hr />
+<h2>Recipe 4: Headless / Environment Variable Auth</h2>
+<p>Ideal for CI/CD pipelines or servers where you cannot run the interactive <code>teraboxcli login</code> command. You can manually inject the credentials into the config system or monkey-patch the auth module.</p>
+<h3>Approach A: Create Config File Manually</h3>
+<p>You can programmatically create the <code>~/.1024terabox/config.json</code> file before running your main logic.</p>
+<pre><code class="language-python">import json
+import os
+from pathlib import Path
+
+config_dir = os.path.join(Path.home(), &quot;.1024terabox&quot;)
+os.makedirs(config_dir, exist_ok=True)
+
+config_data = {
+    &quot;remotes&quot;: {
+        &quot;ci_runner&quot;: {
+            &quot;cookies&quot;: [
+                {&quot;name&quot;: &quot;ndus&quot;, &quot;value&quot;: &quot;YOUR_NDUS_VALUE&quot;, &quot;domain&quot;: &quot;.terabox.com&quot;, &quot;path&quot;: &quot;/&quot;}
+            ],
+            &quot;js_token&quot;: &quot;YOUR_JS_TOKEN&quot;,
+            &quot;bdstoken&quot;: &quot;YOUR_BDSTOKEN&quot;,
+            &quot;uk&quot;: 123456789
+        }
+    }
+}
+
+with open(os.path.join(config_dir, &quot;config.json&quot;), &quot;w&quot;) as f:
+    json.dump(config_data, f)
+
+# Now you can use the library normally
+import terabox.account
+print(terabox.account.get_info(remote_name=&quot;ci_runner&quot;))
+</code></pre>
+<hr />
+<h2>Recipe 5: Monitor &amp; Auto-Upload</h2>
+<p>Watch a local folder for new files and upload them immediately. (Requires <code>watchdog</code> library: <code>pip install watchdog</code>).</p>
+<pre><code class="language-python">import time
+from watchdog.observers import Observer
+from watchdog.events import FileSystemEventHandler
+from terabox import upload
+
+class UploadHandler(FileSystemEventHandler):
+    def on_created(self, event):
+        if not event.is_directory:
+            print(f&quot;New file detected: {event.src_path}&quot;)
+            # Wait a moment for file write to complete
+            time.sleep(1) 
+            upload.upload(
+                event.src_path,
+                &quot;/AutoUploads&quot;, 
+                remote_name=REMOTE_NAME
+            )
+
+observer = Observer()
+observer.schedule(UploadHandler(), path=&quot;./WatchFolder&quot;, recursive=False)
+observer.start()
+
+print(&quot;Watching ./WatchFolder for new files...&quot;)
+try:
+    while True:
+        time.sleep(1)
+except KeyboardInterrupt:
+    observer.stop()
+observer.join()
+</code></pre>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Overview - 1024TeraboxCLI Docs</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div style="display: flex; align-items: center;">
+                <button id="menu-toggle" class="menu-toggle"><i class="fas fa-bars"></i></button>
+                <a href="../index.html" class="logo">1024TeraboxCLI Docs</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="sidebar">
+            <a href="../index.html" class="nav-item">Home</a><div class="nav-group">CLI Usage</div><a href="../cli/setup.html" class="nav-item">Setup & Config</a><a href="../cli/files.html" class="nav-item">File Management</a><a href="../cli/transfer.html" class="nav-item">Transfer (Up/Down)</a><a href="../cli/share.html" class="nav-item">Sharing & Saving</a><div class="nav-group">Library Usage</div><a href="overview.html" class="nav-item active">Overview</a><a href="auth.html" class="nav-item">Authentication</a><a href="manager.html" class="nav-item">File Operations</a><a href="../programming_guide.html" class="nav-item">Programming Guide</a><a href="../recipes.html" class="nav-item">Recipes / Advanced</a>
+        </nav>
+        <main class="main-content">
+            <h1>Library Overview</h1>
+<p>The <code>1024terabox</code> library is organized into modules reflecting core functionality.</p>
+<h2>Core Modules</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Module</th>
+<th style="text-align: left;">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>terabox.auth</code></td>
+<td style="text-align: left;">Authentication &amp; session management.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>terabox.upload</code></td>
+<td style="text-align: left;">High-performance multi-threaded uploading.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>terabox.download</code></td>
+<td style="text-align: left;">File downloading logic.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>terabox.manager</code></td>
+<td style="text-align: left;">File operations (move, rename, delete).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>terabox.list</code></td>
+<td style="text-align: left;">Directory listing and metadata.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>terabox.share</code></td>
+<td style="text-align: left;">Share link management.</td>
+</tr>
+</tbody>
+</table>
+<h2>Quick Start</h2>
+<pre><code class="language-python">import terabox
+from terabox import auth, list as tb_list
+
+# 1. Login (or load from config)
+session = auth.login(&quot;personal&quot;, &quot;username&quot;, &quot;password&quot;)
+
+# 2. List files
+files = tb_list.list_files(&quot;/&quot;, remote_name=&quot;personal&quot;)
+print(f&quot;Found {len(files)} files&quot;)
+</code></pre>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script src="../assets/js/main.js"></script>
+</body>
+</html>
